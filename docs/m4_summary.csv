@@ -1,0 +1,49 @@
+program,label,policy,cycles,instructions,CPI,IPC,speedup_vs_m2_scalar,speedup_vs_m1,util_int_alu,util_lsu,util_fpu
+sheet_q1_dependency,Sheet Q1 (12-ins),A,25,28,0.893,1.12,1.36,,0.38,0.24,0.12
+sheet_q1_dependency,Sheet Q1 (12-ins),B,22,28,0.786,1.273,1.545,,0.432,0.273,0.136
+sheet_q1_dependency,Sheet Q1 (12-ins),C,26,28,0.929,1.077,1.308,,0.346,0.231,0.115
+sheet_q1_dependency,Sheet Q1 (12-ins),C_btfnt,26,28,0.929,1.077,1.308,,0.346,0.231,0.115
+sheet_q2_renaming,Sheet Q2 (8-ins),A,13,15,0.867,1.154,1.385,1.462,0.577,0.0,0.0
+sheet_q2_renaming,Sheet Q2 (8-ins),B,12,15,0.8,1.25,1.5,1.583,0.625,0.0,0.0
+sheet_q2_renaming,Sheet Q2 (8-ins),C,13,15,0.867,1.154,1.385,1.462,0.538,0.0,0.0
+sheet_q2_renaming,Sheet Q2 (8-ins),C_btfnt,13,15,0.867,1.154,1.385,1.462,0.538,0.0,0.0
+sheet_q3_pipeline,Sheet Q3 (6-ins),A,16,16,1.0,1.0,1.375,1.312,0.438,0.125,0.0
+sheet_q3_pipeline,Sheet Q3 (6-ins),B,14,16,0.875,1.143,1.571,1.5,0.5,0.143,0.0
+sheet_q3_pipeline,Sheet Q3 (6-ins),C,15,16,0.938,1.067,1.467,1.4,0.433,0.133,0.0
+sheet_q3_pipeline,Sheet Q3 (6-ins),C_btfnt,15,16,0.938,1.067,1.467,1.4,0.433,0.133,0.0
+t07_waw_long,t07 WAW long,A,21,14,1.5,0.667,1.048,,0.167,0.238,0.095
+t07_waw_long,t07 WAW long,B,19,14,1.357,0.737,1.158,,0.184,0.263,0.105
+t07_waw_long,t07 WAW long,C,17,14,1.214,0.824,1.294,,0.176,0.294,0.118
+t07_waw_long,t07 WAW long,C_btfnt,17,14,1.214,0.824,1.294,,0.176,0.294,0.118
+t15_mul_alu_mix,t15 MUL+ALU+FP,A,20,17,1.176,0.85,1.1,,0.275,0.2,0.1
+t15_mul_alu_mix,t15 MUL+ALU+FP,B,16,17,0.941,1.062,1.375,,0.344,0.25,0.125
+t15_mul_alu_mix,t15 MUL+ALU+FP,C,18,17,1.059,0.944,1.222,,0.278,0.222,0.111
+t15_mul_alu_mix,t15 MUL+ALU+FP,C_btfnt,18,17,1.059,0.944,1.222,,0.278,0.222,0.111
+bubble_sort,Bubble sort,A,342,289,1.183,0.845,1.132,1.137,0.247,0.351,0.0
+bubble_sort,Bubble sort,B,342,289,1.183,0.845,1.132,1.137,0.247,0.351,0.0
+bubble_sort,Bubble sort,C,349,289,1.208,0.828,1.109,1.115,0.331,0.347,0.0
+bubble_sort,Bubble sort,C_btfnt,241,289,0.834,1.199,1.606,1.614,0.427,0.535,0.0
+array_loop_x1,Int array x1,A,769,582,1.321,0.757,1.17,1.173,0.254,0.25,0.0
+array_loop_x1,Int array x1,B,769,582,1.321,0.757,1.17,1.173,0.254,0.25,0.0
+array_loop_x1,Int array x1,C,1022,582,1.756,0.569,0.881,0.883,0.283,0.188,0.0
+array_loop_x1,Int array x1,C_btfnt,462,582,0.794,1.26,1.948,1.952,0.433,0.42,0.0
+array_loop_x2,Int array x2,A,673,518,1.299,0.77,1.147,1.15,0.242,0.285,0.0
+array_loop_x2,Int array x2,B,673,518,1.299,0.77,1.147,1.15,0.242,0.285,0.0
+array_loop_x2,Int array x2,C,894,518,1.726,0.579,0.864,0.866,0.287,0.215,0.0
+array_loop_x2,Int array x2,C_btfnt,462,518,0.892,1.121,1.671,1.675,0.358,0.42,0.0
+array_loop_x4,Int array x4,A,625,486,1.286,0.778,1.133,1.136,0.235,0.307,0.0
+array_loop_x4,Int array x4,B,625,486,1.286,0.778,1.133,1.136,0.235,0.307,0.0
+array_loop_x4,Int array x4,C,830,486,1.708,0.586,0.853,0.855,0.29,0.231,0.0
+array_loop_x4,Int array x4,C_btfnt,462,486,0.951,1.052,1.532,1.537,0.321,0.42,0.0
+fp_array_x1,FP array x1,A,969,587,1.651,0.606,1.132,,0.135,0.203,0.132
+fp_array_x1,FP array x1,B,903,587,1.538,0.65,1.215,,0.145,0.218,0.142
+fp_array_x1,FP array x1,C,1221,587,2.08,0.481,0.898,,0.159,0.214,0.105
+fp_array_x1,FP array x1,C_btfnt,662,587,1.128,0.887,1.657,,0.214,0.301,0.195
+fp_array_x2,FP array x2,A,713,523,1.363,0.734,1.135,,0.139,0.276,0.18
+fp_array_x2,FP array x2,B,647,523,1.237,0.808,1.25,,0.153,0.304,0.198
+fp_array_x2,FP array x2,C,901,523,1.723,0.58,0.898,,0.18,0.291,0.142
+fp_array_x2,FP array x2,C_btfnt,470,523,0.899,1.113,1.721,,0.228,0.423,0.274
+fp_array_x4,FP array x4,A,633,491,1.289,0.776,1.152,,0.131,0.311,0.202
+fp_array_x4,FP array x4,B,535,491,1.09,0.918,1.363,,0.155,0.368,0.239
+fp_array_x4,FP array x4,C,773,491,1.574,0.635,0.943,,0.188,0.339,0.166
+fp_array_x4,FP array x4,C_btfnt,376,491,0.766,1.306,1.939,,0.239,0.535,0.346
