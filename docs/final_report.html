@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ECE447 Final Report — Dual-Issue Superscalar RISC Processor in Verilog</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #18202c;
+    font-size: 9.8pt;
+    line-height: 1.48;
+    margin: 0;
+  }
+  .cover {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 245mm;
+    padding: 20mm 12mm;
+    border: 2px solid #e2e8f0;
+    border-top: 8px solid #2563eb;
+    border-radius: 6px;
+  }
+  .badge {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 700;
+    font-size: 9pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 4px;
+    margin-bottom: 18px;
+    width: fit-content;
+  }
+  .cover h1 { font-size: 25pt; line-height: 1.18; color: #0f172a; margin: 0 0 12px; border: none; padding: 0; }
+  .cover .sub { font-size: 12.5pt; color: #475569; margin-bottom: 34px; }
+  .meta { background: #f8fafc; border-left: 4px solid #2563eb; padding: 14px 18px; border-radius: 4px; font-size: 10pt; }
+  .meta p { margin: 5px 0; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 32px; }
+  .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; text-align: center; }
+  .kpi .v { font-size: 17pt; font-weight: 700; color: #1d4ed8; }
+  .kpi .l { font-size: 8pt; color: #64748b; text-transform: uppercase; margin-top: 2px; }
+
+  h1 { font-size: 15pt; color: #0f172a; border-bottom: 2px solid #2563eb; padding-bottom: 4px; margin: 22px 0 10px; page-break-after: avoid; }
+  h2 { font-size: 11.5pt; color: #1e3a8a; margin: 14px 0 6px; page-break-after: avoid; }
+  p, ul { margin: 6px 0; }
+  ul { padding-left: 18px; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 8.6pt; page-break-inside: avoid; }
+  th { background: #1e293b; color: #ffffff; text-align: left; padding: 6px 8px; font-weight: 600; }
+  td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .hi { color: #047857; font-weight: 700; }
+  .note { background: #fefce8; border-left: 4px solid #eab308; padding: 8px 12px; font-size: 8.9pt; margin: 10px 0; border-radius: 3px; }
+  figure { margin: 12px 0; text-align: center; page-break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; }
+  figcaption { font-size: 8.4pt; color: #475569; margin-top: 4px; }
+  .svg-wrap { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; margin: 10px 0; text-align: center; page-break-inside: avoid; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="badge">Nile University &middot; ECE447 &middot; Fall 2026</div>
+  <h1>Design and Verification of a Dual-Issue Superscalar RISC Processor in Verilog</h1>
+  <div class="sub">From 5-Stage Scalar Baseline to Out-of-Order Execution with Register Renaming &amp; Reorder Buffer</div>
+  <div class="meta">
+    <p><strong>Course:</strong> Advanced Computer Architecture (ECE447)</p>
+    <p><strong>School:</strong> School of Engineering and Applied Sciences, Nile University</p>
+    <p><strong>Instructor:</strong> Dr. Ibrahim Qamar</p>
+    <p><strong>Team Members:</strong> [TEAM TO COMPLETE: Names &amp; Student IDs]</p>
+    <p><strong>Submission Date:</strong> December 2026</p>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="v">2,706</div><div class="l">Verilog Regressions Passed</div></div>
+    <div class="kpi"><div class="v">102,048</div><div class="l">FPU Vectors (0 Errors)</div></div>
+    <div class="kpi"><div class="v">15,411</div><div class="l">WAW+WAR Removed (Rand)</div></div>
+    <div class="kpi"><div class="v">1.95&times;</div><div class="l">Peak Loop Speedup</div></div>
+  </div>
+</div>
+
+<h1>1. Introduction and Design Goals</h1>
+<p>This report documents the design, implementation, verification, and quantitative evaluation of a <strong>dual-issue superscalar 32-bit RISC processor</strong> built in Verilog HDL across four milestones: a single-issue 5-stage scalar baseline (M1), a dual-issue in-order superscalar core supporting Policies A and B (M2), an out-of-order superscalar core with explicit register renaming, instruction window, and reorder buffer supporting Policy C (M3), and a comprehensive benchmark evaluation (M4).</p>
+<p>All three issue and completion policies are selected via a single parameter in the unified top-level module <code>rtl/cpu_top.v</code>:</p>
+<ul>
+  <li><strong>Policy A (<code>POLICY=0</code>):</strong> In-order issue, in-order completion.</li>
+  <li><strong>Policy B (<code>POLICY=1</code>):</strong> In-order issue, out-of-order completion.</li>
+  <li><strong>Policy C (<code>POLICY=2</code>):</strong> Out-of-order issue with register renaming, out-of-order completion, and in-order ROB commit (with optional <code>BTFNT</code> static branch prediction).</li>
+</ul>
+
+<h1>2. ISA Definition and Instruction Encoding</h1>
+<p>The processor implements a fixed-length 32-bit RISC-V subset (RV32I + <code>mul</code> + RV32F single-precision). Internal hardware uses unified 6-bit register IDs: <code>0..31</code> for integer registers (<code>x0</code> hardwired zero) and <code>32..47</code> for floating-point registers (<code>f0..f15</code>, all writable). <code>bgez rs, label</code> is implemented as <code>bge rs, x0, label</code>.</p>
+<table>
+  <tr><th>Format</th><th>Bits 31..0</th><th>Instructions</th></tr>
+  <tr><td>R</td><td><code>funct7, rs2, rs1, funct3, rd, 0110011</code></td><td><code>add sub sll slt xor srl sra or and mul</code> (<code>funct7=0000001</code>)</td></tr>
+  <tr><td>I</td><td><code>imm[11:0], rs1, funct3, rd, 0010011</code></td><td><code>addi slti xori ori andi slli srli srai</code></td></tr>
+  <tr><td>Load / S</td><td><code>imm, rs1, 010, rd/rs2, 0000011 / 0100011</code></td><td><code>lw</code>, <code>sw</code> (word aligned)</td></tr>
+  <tr><td>B</td><td><code>imm[12,10:5], rs2, rs1, funct3, imm[4:1,11], 1100011</code></td><td><code>beq bne blt bge</code></td></tr>
+  <tr><td>J / U</td><td><code>imm, rd, 1101111 / 0110111</code></td><td><code>jal</code>, <code>lui</code></td></tr>
+  <tr><td>System</td><td><code>00100073</code></td><td><code>ebreak</code> (strictly decoded HALT; <code>NOP = addi x0,x0,0</code>)</td></tr>
+  <tr><td>FP-R</td><td><code>0000000 / 0001000, rs2, rs1, 000, rd, 1010011</code></td><td><code>fadd.s</code>, <code>fmul.s</code> (IEEE-754 RNE, <code>f0..f15</code>)</td></tr>
+  <tr><td>FP-Mem</td><td><code>imm, rs1, 010, rd/rs2, 0000111 / 0100111</code></td><td><code>flw</code>, <code>fsw</code> (<code>rs1</code> integer base, <code>f0..f15</code>)</td></tr>
+</table>
+
+<h1>3. Microarchitecture Description</h1>
+<p>The final processor integrates separate behavioral instruction and data memories (1,024 words each), a 4-entry fetch queue, two integer ALUs (1 cycle), a 3-cycle pipelined multiplier, a 3-cycle pipelined IEEE-754 FPU (align/multiply, leading-one normalize, round/pack with synchronous reset), and a load/store unit (load 2 cycles, store 1 cycle).</p>
+
+<div class="svg-wrap">
+  <svg width="100%" viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+      </marker>
+    </defs>
+    <rect x="10" y="75" width="90" height="58" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="55" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Fetch (2/cyc)</text>
+    <text x="55" y="116" text-anchor="middle" font-size="9" fill="#475569">+ BTFNT opt.</text>
+
+    <rect x="122" y="75" width="84" height="58" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+    <text x="164" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">4-Entry</text>
+    <text x="164" y="116" text-anchor="middle" font-size="9" fill="#475569">Instr. Queue</text>
+
+    <rect x="228" y="65" width="108" height="78" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="282" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Decode +</text>
+    <text x="282" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Rename (2/cyc)</text>
+    <text x="282" y="124" text-anchor="middle" font-size="8.5" fill="#78350f">spec_rat &amp; 64-FL</text>
+
+    <rect x="358" y="22" width="110" height="76" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="413" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">Instr. Window</text>
+    <text x="413" y="63" text-anchor="middle" font-size="9" fill="#4c1d95">WIN_SIZE=16</text>
+    <text x="413" y="78" text-anchor="middle" font-size="8.5" fill="#6d28d9">Wakeup + Age Sel</text>
+
+    <rect x="358" y="120" width="110" height="62" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="413" y="146" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">32-Entry ROB</text>
+    <text x="413" y="162" text-anchor="middle" font-size="8.5" fill="#15803d">In-order Commit</text>
+
+    <rect x="492" y="14" width="102" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="543" y="32" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e3a8a">ALU 0/1 (1 cyc)</text>
+    <rect x="492" y="48" width="102" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="543" y="66" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e3a8a">MUL (3 cyc pipe)</text>
+    <rect x="492" y="82" width="102" height="28" rx="4" fill="#f3e8ff" stroke="#7c3aed"/>
+    <text x="543" y="100" text-anchor="middle" font-size="9.5" font-weight="600" fill="#5b21b6">FPU (3 cyc pipe)</text>
+    <rect x="492" y="116" width="102" height="28" rx="4" fill="#d1fae5" stroke="#059669"/>
+    <text x="543" y="134" text-anchor="middle" font-size="9.5" font-weight="600" fill="#065f46">LSU (L:2, S:1)</text>
+
+    <rect x="618" y="35" width="60" height="90" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="648" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">2</text>
+    <text x="648" y="90" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b">CDBs</text>
+
+    <rect x="698" y="35" width="52" height="90" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+    <text x="724" y="74" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">96</text>
+    <text x="724" y="88" text-anchor="middle" font-size="8.5" fill="#334155">Phys</text>
+    <text x="724" y="100" text-anchor="middle" font-size="8.5" fill="#334155">Regs</text>
+
+    <line x1="100" y1="104" x2="122" y2="104" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="206" y1="104" x2="228" y2="104" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="336" y1="84" x2="358" y2="62" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="336" y1="124" x2="358" y2="148" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="468" y1="54" x2="492" y2="28" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="468" y1="58" x2="492" y2="62" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="468" y1="64" x2="492" y2="96" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="468" y1="70" x2="492" y2="130" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="594" y1="28" x2="618" y2="55" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="594" y1="62" x2="618" y2="72" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="594" y1="96" x2="618" y2="90" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="594" y1="130" x2="618" y2="108" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="678" y1="80" x2="698" y2="80" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <path d="M 648 125 L 648 196 L 413 196 L 413 182" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    <text x="530" y="191" text-anchor="middle" font-size="8.5" fill="#991b1b">CDB wakeup &amp; ROB writeback</text>
+
+    <path d="M 358 164 L 55 164 L 55 133" fill="none" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    <text x="206" y="158" text-anchor="middle" font-size="8.5" fill="#166534">Commit-time redirect + 1-cyc RAT/FL rollback</text>
+  </svg>
+  <figcaption>Figure 0: Target 2-way out-of-order superscalar microarchitecture (<code>rtl/cpu_ooo.v</code>, Policy C).</figcaption>
+</div>
+
+<h2>Pipeline Evolution</h2>
+<ul>
+  <li><strong>Milestone 1 (<code>cpu.v</code>):</strong> 5-stage scalar pipeline (F/D/E/M/W), M&rarr;E and W&rarr;E forwarding, 1-cycle load-use stall, single-cycle <code>mul</code>, predict not-taken.</li>
+  <li><strong>Milestone 2 (<code>cpu_ss.v</code>):</strong> Dual-issue in-order core with 4-entry fetch queue and a shift-register <em>result-bus calendar</em> (<code>cal_v</code>/<code>cal_rd</code>) unifying RAW, WAW, completion-order (Policy A), and dual-bus conflict checks.</li>
+  <li><strong>Milestone 3 (<code>cpu_ooo.v</code>):</strong> Explicit renaming (<code>spec_rat</code>/<code>arch_rat</code> + 96 physical registers + 64-entry circular free list), configurable instruction window with CDB wakeup and oldest-first select, 32-entry ROB for in-order commit, and deferred store writes to <code>dmem</code>.</li>
+</ul>
+
+<h1>4. Hazard Detection, Renaming and Scheduling</h1>
+<table>
+  <tr><th>Hazard</th><th>M1 (<code>cpu.v</code>)</th><th>M2 Policies A &amp; B (<code>cpu_ss.v</code>)</th><th>M3 Policy C (<code>cpu_ooo.v</code>)</th></tr>
+  <tr><td><strong>RAW</strong></td><td>M/W&rarr;E bypass + load-use stall</td><td>Scoreboard calendar stall + issue bypass</td><td>Physical tags + CDB wakeup &amp; bypass</td></tr>
+  <tr><td><strong>WAW</strong></td><td>N/A (in-order single-issue)</td><td>Stall when older write lands at <code>k &ge; lat</code> or same pair</td><td><strong>Eliminated</strong> via fresh physical destination</td></tr>
+  <tr><td><strong>WAR</strong></td><td>N/A (read D, write W)</td><td>Detected (<code>war_seen</code>); safe (read-at-issue)</td><td><strong>Eliminated</strong> via renaming (readers keep old tag)</td></tr>
+  <tr><td><strong>Structural</strong></td><td>Single pipe</td><td>FPU, LSU, MUL, <code>NUM_ALU</code>, 2 result buses</td><td>FPU, LSU, MUL, <code>NUM_ALU</code>, 2 CDBs, ROB/WIN/FL</td></tr>
+  <tr><td><strong>Control</strong></td><td>Predict not-taken (flush E)</td><td>Predict not-taken (flush E)</td><td>Not-taken or <code>BTFNT</code>; commit-time ROB flush</td></tr>
+</table>
+
+<p><strong>1-Cycle Rollback Free List:</strong> Keeping a 64-entry circular FIFO for the 48 speculative physical registers preserves the invariant <code>(fl_tail &minus; arch_fl_head) mod 64 == 48</code>. On any mispredicted branch/<code>jal</code> commit, restoring <code>fl_head &lt;= new_arch_fl_head</code> and <code>fl_cnt &lt;= 48</code> reclaims all speculative physical registers in a single cycle without loops or checkpoint tables.</p>
+
+<p><strong>Memory Ordering:</strong> Stores record address and data in the ROB during Execute and write <code>dmem</code> strictly at commit. Loads wait only when an older uncommitted store in the ROB is unresolved or targets the same word address.</p>
+
+<h2>Renaming Proof — Course Sheet Q2 (<code>sheet_q2_renaming.s</code>)</h2>
+<table>
+  <tr><th>Cycle</th><th>Instruction</th><th>Arch Dst</th><th>Old Phys</th><th>New Phys</th><th>WAW Removed</th><th>WAR Removed</th></tr>
+  <tr><td>5</td><td><code>addi x7, x5, 1</code></td><td><code>x7</code></td><td><code>P7</code></td><td><code>P55</code></td><td>&mdash;</td><td>&mdash;</td></tr>
+  <tr><td>6</td><td><code>add x8, x21, x7</code></td><td><code>x8</code></td><td><code>P8</code></td><td><code>P56</code></td><td>&mdash;</td><td>&mdash;</td></tr>
+  <tr><td>6</td><td><code>mul x7, x3, x22</code></td><td><code>x7</code></td><td><code>P55</code></td><td><code>P57</code></td><td class="hi">YES</td><td class="hi">YES</td></tr>
+  <tr><td>8</td><td><code>addi x21, x2, 66</code></td><td><code>x21</code></td><td><code>P48</code></td><td><code>P61</code></td><td>&mdash;</td><td class="hi">YES</td></tr>
+</table>
+<p>Both <code>sheet_q2_renaming.s</code> and the manually renamed <code>sheet_q2_renaming_renamed.s</code> finish in <strong>13 cycles (IPC 1.15)</strong>. On <code>t07_waw_long.s</code>, Policy C eliminates 3 WAW + 1 WAR and executes in <strong>17 cycles</strong> (beating Policy A = 21 and Policy B = 19). Across 200 random programs, renaming eliminates <strong>8,166 WAW</strong> and <strong>7,245 WAR</strong> false dependencies.</p>
+
+<h1>5. Verification Strategy and Test Results</h1>
+<p>A single command (<code>python3 scripts/run_all.py</code> or <code>make test</code>) runs the entire regression against the golden Python ISS (<code>scripts/rv.py</code>). Policy A, M1, and Policy C (due to in-order ROB commit) must match the <em>exact global</em> register-write sequence, store sequence, and instruction count; Policy B must match every register's write sequence individually plus the global store sequence.</p>
+<table>
+  <tr><th>Suite</th><th>Scope</th><th class="num">Runs / Vectors</th><th>Status</th></tr>
+  <tr><td>Milestone 1 (<code>tb_cpu.v</code>)</td><td>15 written + 50 random programs</td><td class="num">65</td><td class="hi">65 / 65 PASS</td></tr>
+  <tr><td>FPU (<code>tb_fpu.v</code>)</td><td>IEEE-754 edge cases + random add/mul</td><td class="num">102,048</td><td class="hi">0 errors</td></tr>
+  <tr><td>Milestone 2 (<code>tb_ss.v</code>)</td><td>39 named + 200 random &times; 5 configs</td><td class="num">1,195</td><td class="hi">1,195 / 1,195 PASS</td></tr>
+  <tr><td>Milestone 3 (<code>tb_ooo.v</code>)</td><td>39 named + 200 random &times; 6 configs</td><td class="num">1,434</td><td class="hi">1,434 / 1,434 PASS</td></tr>
+  <tr><td>Unified Wrapper (<code>tb_top.v</code>)</td><td><code>POLICY=0, 1, 2</code> &times; 4 programs</td><td class="num">12</td><td class="hi">12 / 12 PASS</td></tr>
+</table>
+
+<h1 class="pb">6. Performance Evaluation and Analysis</h1>
+<table>
+  <tr>
+    <th>Benchmark</th><th class="num">M1</th><th class="num">M2 Sc</th><th class="num">Pol A</th>
+    <th class="num">Pol B</th><th class="num">C (NT)</th><th class="num">C (BTFNT)</th><th class="num">Best Speedup</th>
+  </tr>
+  <tr><td><code>sheet_q1_dependency</code></td><td class="num">&mdash;</td><td class="num">34</td><td class="num">25</td><td class="num">22</td><td class="num">26</td><td class="num">26</td><td class="num">1.54&times; (B vs Sc)</td></tr>
+  <tr><td><code>sheet_q2_renaming</code></td><td class="num">19</td><td class="num">18</td><td class="num">13</td><td class="num">12</td><td class="num">13</td><td class="num">13</td><td class="num">1.58&times; (B vs M1)</td></tr>
+  <tr><td><code>sheet_q3_pipeline</code></td><td class="num">21</td><td class="num">22</td><td class="num">16</td><td class="num">14</td><td class="num">15</td><td class="num">15</td><td class="num">1.50&times; (B vs M1)</td></tr>
+  <tr><td><code>t07_waw_long</code></td><td class="num">&mdash;</td><td class="num">22</td><td class="num">21</td><td class="num">19</td><td class="num hi">17</td><td class="num hi">17</td><td class="num">1.29&times; (C vs Sc)</td></tr>
+  <tr><td><code>bubble_sort</code></td><td class="num">389</td><td class="num">387</td><td class="num">342</td><td class="num">342</td><td class="num">349</td><td class="num hi">241</td><td class="num hi">1.61&times; (C_bt vs M1)</td></tr>
+  <tr><td><code>array_loop_x1</code></td><td class="num">902</td><td class="num">900</td><td class="num">769</td><td class="num">769</td><td class="num">1022</td><td class="num hi">462</td><td class="num hi">1.95&times; (C_bt vs M1)</td></tr>
+  <tr><td><code>array_loop_x2</code></td><td class="num">774</td><td class="num">772</td><td class="num">673</td><td class="num">673</td><td class="num">894</td><td class="num hi">462</td><td class="num hi">1.68&times; (C_bt vs M1)</td></tr>
+  <tr><td><code>array_loop_x4</code></td><td class="num">710</td><td class="num">708</td><td class="num">625</td><td class="num">625</td><td class="num">830</td><td class="num hi">462</td><td class="num hi">1.54&times; (C_bt vs M1)</td></tr>
+  <tr><td><code>fp_array_x1</code></td><td class="num">&mdash;</td><td class="num">1097</td><td class="num">969</td><td class="num">903</td><td class="num">1221</td><td class="num hi">662</td><td class="num hi">1.66&times; (C_bt vs Sc)</td></tr>
+  <tr><td><code>fp_array_x2</code></td><td class="num">&mdash;</td><td class="num">809</td><td class="num">713</td><td class="num">647</td><td class="num">901</td><td class="num hi">470</td><td class="num hi">1.72&times; (C_bt vs Sc)</td></tr>
+  <tr><td><code>fp_array_x4</code></td><td class="num">&mdash;</td><td class="num">729</td><td class="num">633</td><td class="num">535</td><td class="num">773</td><td class="num hi">376</td><td class="num hi">1.94&times; (C_bt vs Sc)</td></tr>
+</table>
+
+<figure><img src="charts/fig1_ipc.png" alt="IPC Comparison"></figure>
+<figure><img src="charts/fig2_speedup.png" alt="Speedup Over Baseline"></figure>
+
+<p><strong>Key trends:</strong> Moving from Policy A to Policy B removes completion-order stalls (36% of lost slots on random programs), raising speedup up to <strong>1.36&times;</strong> on <code>fp_array_x4</code> and <strong>1.63&times;</strong> across 200 random programs (36,914 &rarr; 22,686 cycles). Adding renaming and OoO issue (Policy C) beats B immediately on WAW-heavy straight-line code (<code>t07_waw_long</code>: 17 vs 19). With <code>BTFNT=0</code>, loops suffer from commit-time branch recovery across deeper Rename + ROB stages; enabling <code>BTFNT=1</code> cuts loop flushes from 78&ndash;126 down to 2, unlocking cross-iteration renaming and pushing <code>fp_array_x4</code> to <strong>IPC 1.31 (1.94&times;)</strong> and <code>array_loop_x1</code> to <strong>IPC 1.26 (1.95&times;)</strong>.</p>
+
+<figure class="pb"><img src="charts/fig3_stall_breakdown.png" alt="Stall Breakdown"></figure>
+<figure><img src="charts/fig4_fu_utilization.png" alt="FU Utilization"></figure>
+<figure><img src="charts/fig5_param_sweep.png" alt="Parameter Sweep"></figure>
+<figure><img src="charts/fig6_renaming.png" alt="Renaming Impact"></figure>
+
+<p><strong>Parameter sweep insights (200 random programs):</strong> Doubling <code>ISSUE_WIDTH</code> (1&rarr;2) delivers <strong>1.45&times;</strong> speedup (42,861 &rarr; 29,482 cycles). Expanding <code>WIN_SIZE</code> from 4 to 8 trims full-window stalls; 8&rarr;16 shows diminishing returns (29,487 &rarr; 29,482) under 2-wide fetch/commit. <code>NUM_ALU=4</code> matches <code>NUM_ALU=2</code> identically (29,482 cycles, measured directly) because issue width caps execution at 2 instructions/cycle.</p>
+
+<h1 class="pb">7. Limitations, Challenges and Future Work</h1>
+<ul>
+  <li><strong>Branch recovery latency:</strong> Commit-time rollback simplifies hardware to 1-cycle recovery with zero checkpoints, but penalizes forward mispredictions. Adding per-branch RAT checkpoints (execute-time recovery) is the highest-impact next upgrade.</li>
+  <li><strong>Memory disambiguation:</strong> Loads stall on older same-address uncommitted stores; ROB store-to-load forwarding would remove that wait.</li>
+  <li><strong>Width &amp; FP scope:</strong> Scaling dispatch/issue/commit to 4-way would exploit <code>NUM_ALU=4</code>. Word-only loads/stores and round-to-nearest-even FP without exception flags keep the design focused; FPGA synthesis &amp; timing closure remain future work.</li>
+  <li><strong>Random-test branch bias:</strong> Random programs emit forward branches only to guarantee termination, so <code>BTFNT=0</code> and <code>BTFNT=1</code> tie on the random suite (29,482 cycles). Also, speculative <code>ebreak</code> behind a mispredicted loop branch counts wait cycles under <code>lost_drain</code> instead of <code>lost_control</code>.</li>
+</ul>
+
+<h1>8. Team Contributions and AI Assistance Declaration</h1>
+<div class="note"><strong>Team Contribution Statement — [TEAM TO COMPLETE]:</strong> List each member's name, student ID, and specific engineering contributions across Milestones 1&ndash;4 (RTL modules, testbenches, scripts, analysis, documentation, and presentation).</div>
+<div class="note"><strong>AI Assistance Declaration:</strong> Milestones 1 and 2 initial RTL, tests, and docs were generated with Claude (Anthropic). Milestone 2 refinements, course-sheet test programs, Milestone 3 OoO core (<code>cpu_ooo.v</code>, <code>cpu_top.v</code>, <code>tb_ooo.v</code>, <code>run_m3.py</code>), Milestone 4 evaluation (<code>tb_top.v</code>, <code>evaluate_m4.py</code>, <code>run_all.py</code>, charts), and this report draft were generated with Antigravity (Google DeepMind). <strong>[TEAM TO COMPLETE: Describe what your team reviewed, verified, modified, and tested yourselves.]</strong></div>
+
+<h2>References</h2>
+<ul>
+  <li>J. L. Hennessy and D. A. Patterson, <em>Computer Architecture: A Quantitative Approach</em> (ILP chapters).</li>
+  <li>D. A. Patterson and J. L. Hennessy, <em>Computer Organization and Design</em> (RISC-V Edition).</li>
+  <li>W. Stallings, <em>Computer Organization and Architecture</em> (superscalar processors chapter).</li>
+  <li>ECE447 lecture notes and the <em>Superscalar &amp; VLIW Sheet</em>, Nile University, Fall 2026.</li>
+</ul>
+</body>
+</html>

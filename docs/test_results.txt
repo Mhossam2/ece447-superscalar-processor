@@ -1,0 +1,120 @@
+﻿python3 scripts/run_tests.py
+PASS array_loop_x1            cycles=  902 instr=  582 CPI=1.55 IPC=0.65 stalls=64 flushes=126
+PASS array_loop_x2            cycles=  774 instr=  518 CPI=1.49 IPC=0.67 stalls=64 flushes=94
+PASS array_loop_x4            cycles=  710 instr=  486 CPI=1.46 IPC=0.68 stalls=64 flushes=78
+PASS bubble_sort              cycles=  389 instr=  289 CPI=1.35 IPC=0.74 stalls=28 flushes=34
+PASS d01_raw_chain            cycles=   10 instr=    6 CPI=1.67 IPC=0.60 stalls=0 flushes=0
+PASS d02_load_use             cycles=   10 instr=    5 CPI=2.00 IPC=0.50 stalls=1 flushes=0
+PASS d03_load_then_store      cycles=   11 instr=    6 CPI=1.83 IPC=0.55 stalls=1 flushes=0
+PASS d04_waw_war              cycles=   11 instr=    7 CPI=1.57 IPC=0.64 stalls=0 flushes=0
+PASS d05_branch_taken         cycles=   10 instr=    4 CPI=2.50 IPC=0.40 stalls=0 flushes=1
+PASS d06_branch_not_taken     cycles=    9 instr=    5 CPI=1.80 IPC=0.56 stalls=0 flushes=0
+PASS d07_branch_after_load    cycles=   13 instr=    6 CPI=2.17 IPC=0.46 stalls=1 flushes=1
+PASS d08_jal                  cycles=    9 instr=    3 CPI=3.00 IPC=0.33 stalls=0 flushes=1
+PASS d09_x0                   cycles=    9 instr=    5 CPI=1.80 IPC=0.56 stalls=0 flushes=0
+PASS d10_shifts               cycles=   13 instr=    9 CPI=1.44 IPC=0.69 stalls=0 flushes=0
+PASS d11_halt_squash          cycles=    6 instr=    2 CPI=3.00 IPC=0.33 stalls=0 flushes=0
+PASS random_0                 cycles=  133 instr=  111 CPI=1.20 IPC=0.83 stalls=2 flushes=8
+PASS random_1                 cycles=  125 instr=  109 CPI=1.15 IPC=0.87 stalls=0 flushes=6
+PASS random_2                 cycles=  121 instr=  103 CPI=1.17 IPC=0.85 stalls=2 flushes=6
+PASS random_3                 cycles=  108 instr=   93 CPI=1.16 IPC=0.86 stalls=1 flushes=5
+PASS random_4                 cycles=  127 instr=  113 CPI=1.12 IPC=0.89 stalls=2 flushes=4
+PASS random_5                 cycles=  129 instr=  112 CPI=1.15 IPC=0.87 stalls=1 flushes=6
+PASS random_6                 cycles=  118 instr=  100 CPI=1.18 IPC=0.85 stalls=2 flushes=6
+PASS random_7                 cycles=  137 instr=  119 CPI=1.15 IPC=0.87 stalls=0 flushes=7
+PASS random_8                 cycles=  121 instr=  105 CPI=1.15 IPC=0.87 stalls=2 flushes=5
+PASS random_9                 cycles=  142 instr=  118 CPI=1.20 IPC=0.83 stalls=2 flushes=9
+PASS random_10                cycles=  147 instr=  130 CPI=1.13 IPC=0.88 stalls=1 flushes=6
+PASS random_11                cycles=  125 instr=  113 CPI=1.11 IPC=0.90 stalls=0 flushes=4
+PASS random_12                cycles=  122 instr=  110 CPI=1.11 IPC=0.90 stalls=0 flushes=4
+PASS random_13                cycles=  117 instr=  100 CPI=1.17 IPC=0.85 stalls=1 flushes=6
+PASS random_14                cycles=  117 instr=  106 CPI=1.10 IPC=0.91 stalls=1 flushes=3
+PASS random_15                cycles=  120 instr=  105 CPI=1.14 IPC=0.88 stalls=1 flushes=5
+PASS random_16                cycles=  137 instr=  119 CPI=1.15 IPC=0.87 stalls=0 flushes=7
+PASS random_17                cycles=  145 instr=  127 CPI=1.14 IPC=0.88 stalls=2 flushes=6
+PASS random_18                cycles=  129 instr=  110 CPI=1.17 IPC=0.85 stalls=1 flushes=7
+PASS random_19                cycles=  127 instr=  113 CPI=1.12 IPC=0.89 stalls=2 flushes=4
+PASS random_20                cycles=  125 instr=  115 CPI=1.09 IPC=0.92 stalls=0 flushes=3
+PASS random_21                cycles=  133 instr=  113 CPI=1.18 IPC=0.85 stalls=2 flushes=7
+PASS random_22                cycles=  139 instr=  117 CPI=1.19 IPC=0.84 stalls=2 flushes=8
+PASS random_23                cycles=  131 instr=  115 CPI=1.14 IPC=0.88 stalls=0 flushes=6
+PASS random_24                cycles=  153 instr=  128 CPI=1.20 IPC=0.84 stalls=1 flushes=10
+PASS random_25                cycles=  139 instr=  117 CPI=1.19 IPC=0.84 stalls=2 flushes=8
+PASS random_26                cycles=  141 instr=  114 CPI=1.24 IPC=0.81 stalls=1 flushes=11
+PASS random_27                cycles=  134 instr=  118 CPI=1.14 IPC=0.88 stalls=0 flushes=6
+PASS random_28                cycles=  138 instr=  125 CPI=1.10 IPC=0.91 stalls=1 flushes=4
+PASS random_29                cycles=  123 instr=  107 CPI=1.15 IPC=0.87 stalls=4 flushes=4
+PASS random_30                cycles=  130 instr=  112 CPI=1.16 IPC=0.86 stalls=2 flushes=6
+PASS random_31                cycles=  135 instr=  113 CPI=1.19 IPC=0.84 stalls=4 flushes=7
+PASS random_32                cycles=  119 instr=  106 CPI=1.12 IPC=0.89 stalls=3 flushes=3
+PASS random_33                cycles=  134 instr=  120 CPI=1.12 IPC=0.90 stalls=0 flushes=5
+PASS random_34                cycles=  121 instr=  109 CPI=1.11 IPC=0.90 stalls=2 flushes=3
+PASS random_35                cycles=  133 instr=  111 CPI=1.20 IPC=0.83 stalls=2 flushes=8
+PASS random_36                cycles=  140 instr=  120 CPI=1.17 IPC=0.86 stalls=0 flushes=8
+PASS random_37                cycles=  137 instr=  111 CPI=1.23 IPC=0.81 stalls=0 flushes=11
+PASS random_38                cycles=  140 instr=  128 CPI=1.09 IPC=0.91 stalls=0 flushes=4
+PASS random_39                cycles=  126 instr=  115 CPI=1.10 IPC=0.91 stalls=1 flushes=3
+PASS random_40                cycles=  123 instr=  102 CPI=1.21 IPC=0.83 stalls=1 flushes=8
+PASS random_41                cycles=  124 instr=  102 CPI=1.22 IPC=0.82 stalls=2 flushes=8
+PASS random_42                cycles=  131 instr=  114 CPI=1.15 IPC=0.87 stalls=3 flushes=5
+PASS random_43                cycles=  114 instr=  107 CPI=1.07 IPC=0.94 stalls=1 flushes=1
+PASS random_44                cycles=  119 instr=  109 CPI=1.09 IPC=0.92 stalls=0 flushes=3
+PASS random_45                cycles=  122 instr=  114 CPI=1.07 IPC=0.93 stalls=0 flushes=2
+PASS random_46                cycles=  125 instr=  113 CPI=1.11 IPC=0.90 stalls=0 flushes=4
+PASS random_47                cycles=  140 instr=  117 CPI=1.20 IPC=0.84 stalls=3 flushes=8
+PASS random_48                cycles=  134 instr=  116 CPI=1.16 IPC=0.87 stalls=0 flushes=7
+PASS random_49                cycles=  135 instr=  109 CPI=1.24 IPC=0.81 stalls=4 flushes=9
+
+65/65 passed
+python3 scripts/test_fpu.py
+FPU vectors=102048 errors=0
+tb/tb_fpu.v:24: $finish called at 1020526 (1ns)
+python3 scripts/run_m2.py
+program                     M1 scalar     A     B  IPC A  IPC B  Spd A  Spd B
+fp_array_x1                  -   1097   969   903   0.61   0.65   1.13   1.22
+fp_array_x2                  -    809   713   647   0.73   0.81   1.14   1.25
+fp_array_x4                  -    729   633   535   0.78   0.92   1.15   1.36
+mixed                        -     21    18    18   0.89   0.89   1.17   1.17
+order                        -     19    16    15   0.81   0.87   1.19   1.27
+sheet_q1_dependency          -     34    25    22   1.12   1.27   1.36   1.54
+sheet_q2_renaming           19     18    13    12   1.15   1.25  1.46*  1.58*
+sheet_q2_renaming_renamed    19     18    13    12   1.15   1.25  1.46*  1.58*
+sheet_q3_pipeline           21     22    16    14   1.00   1.14  1.31*  1.50*
+t01_pair_independent        11      9     6     6   1.17   1.17  1.83*  1.83*
+t02_pair_raw                 9      7     7     7   0.71   0.71  1.29*  1.29*
+t03_pair_waw                 8      6     6     6   0.67   0.67  1.33*  1.33*
+t04_pair_war                10      8     6     6   1.00   1.00  1.67*  1.67*
+t05_fpu_conflict             -     16    15    15   0.73   0.73   1.07   1.07
+t06_lsu_conflict            13     11    10    10   0.80   0.80  1.30*  1.30*
+t07_waw_long                 -     22    21    19   0.67   0.74   1.05   1.16
+t08_bus_contention           -     17    14    14   1.00   1.00   1.21   1.21
+t09_branch_flush            14     12    10    10   0.60   0.60  1.40*  1.40*
+t10_branch_after_fp          -     19    18    16   0.67   0.75   1.06   1.19
+t11_halt_waits               -     13    12    12   0.67   0.67   1.08   1.08
+t12_x0_f0                    -     17    15    15   0.87   0.87   1.13   1.13
+t13_bgez_pseudo             21     19    15    15   0.73   0.73  1.40*  1.40*
+t14_mem_order                -     25    25    24   0.60   0.62   1.00   1.04
+t15_mul_alu_mix              -     22    20    16   0.85   1.06   1.10   1.38
+array_loop_x1              902    900   769   769   0.76   0.76  1.17*  1.17*
+array_loop_x2              774    772   673   673   0.77   0.77  1.15*  1.15*
+array_loop_x4              710    708   625   625   0.78   0.78  1.14*  1.14*
+bubble_sort                389    387   342   342   0.84   0.84  1.14*  1.14*
+d01_raw_chain               10      8     8     8   0.75   0.75  1.25*  1.25*
+d02_load_use                10      8     8     8   0.62   0.62  1.25*  1.25*
+d03_load_then_store         11     10    10    10   0.60   0.60  1.10*  1.10*
+d04_waw_war                 11     11    10    10   0.70   0.70  1.10*  1.10*
+d05_branch_taken            10      8     8     8   0.50   0.50  1.25*  1.25*
+d06_branch_not_taken         9      7     7     7   0.71   0.71  1.29*  1.29*
+d07_branch_after_load       13     11    11    11   0.55   0.55  1.18*  1.18*
+d08_jal                      9      7     7     7   0.43   0.43  1.29*  1.29*
+d09_x0                       9      7     6     5   0.83   1.00  1.50*  1.80*
+d10_shifts                  13     11     8     8   1.12   1.12  1.62*  1.62*
+d11_halt_squash              6      4     4     4   0.50   0.50  1.50*  1.50*
+(* speedup vs Milestone 1 scalar; others vs M2 scalar baseline)
+random total cycles scalar   36914
+random total cycles A        27754
+random total cycles B        22686
+random total cycles A_1alu   30329
+random total cycles B_1alu   25260
+
+1195/1195 runs passed (239 programs x 5 configurations)
